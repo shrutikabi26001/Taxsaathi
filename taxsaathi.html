@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaxSaathi — India Tax Platform</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#F5F5F4;color:#1C1C1A;font-size:14px}
+.app{display:flex;min-height:100vh}
+.sidebar{width:230px;min-width:230px;background:#fff;border-right:1px solid #E5E5E3;display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100}
+.logo{padding:20px 16px 16px;border-bottom:1px solid #E5E5E3}
+.logo-row{display:flex;align-items:center;gap:8px}
+.logo-icon{width:32px;height:32px;background:#185FA5;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;flex-shrink:0}
+.logo-name{font-size:17px;font-weight:600;color:#1C1C1A}
+.logo-tag{font-size:11px;color:#888880;margin-top:1px}
+.nav{flex:1;padding:12px 8px;overflow-y:auto}
+.nav-section{font-size:10px;font-weight:600;color:#B4B2A9;text-transform:uppercase;letter-spacing:.8px;padding:12px 10px 4px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:13px;color:#5F5E5A;transition:background 0.1s;margin-bottom:1px;border:none;background:none;width:100%;text-align:left;font-family:inherit}
+.nav-item:hover{background:#F5F5F4;color:#1C1C1A}
+.nav-item.active{background:#EEF4FC;color:#185FA5;font-weight:500}
+.nav-item i{font-size:17px;flex-shrink:0}
+.main{flex:1;margin-left:230px;padding:28px;min-width:0;max-width:calc(100vw - 230px)}
+.page{display:none}
+.page.active{display:block}
+.page-header{margin-bottom:24px}
+.page-title{font-size:20px;font-weight:600;color:#1C1C1A;margin-bottom:3px}
+.page-sub{font-size:13px;color:#888880}
+.card{background:#fff;border:1px solid #E5E5E3;border-radius:12px;padding:18px 20px;margin-bottom:14px}
+.card-title{font-size:14px;font-weight:600;color:#1C1C1A;margin-bottom:14px}
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+.metric{background:#F8F8F7;border-radius:10px;padding:14px 16px}
+.metric-label{font-size:11px;color:#888880;margin-bottom:5px;font-weight:500}
+.metric-val{font-size:22px;font-weight:600;color:#1C1C1A}
+.metric-val.green{color:#0F6E56}
+.metric-val.amber{color:#854F0B}
+.metric-val.blue{color:#185FA5}
+.metric-val.red{color:#A32D2D}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{font-size:12px;color:#888880;display:block;margin-bottom:5px;font-weight:500}
+input[type=range]{width:100%;margin-bottom:2px;accent-color:#185FA5}
+.slider-row{display:flex;justify-content:space-between;font-size:12px;color:#B4B2A9;margin-bottom:12px}
+.result-box{background:#F8F8F7;border-radius:8px;padding:12px 14px}
+.result-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid #E5E5E3}
+.result-row:last-child{border:none;padding-top:8px}
+.result-row .key{color:#888880}
+.result-row .val{font-weight:500;color:#1C1C1A}
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:11px;padding:3px 8px;border-radius:6px;font-weight:600}
+.badge-green{background:#E1F5EE;color:#0F6E56}
+.badge-amber{background:#FAEEDA;color:#854F0B}
+.badge-red{background:#FCEBEB;color:#A32D2D}
+.badge-blue{background:#E6F1FB;color:#185FA5}
+.badge-purple{background:#EEEDFE;color:#3C3489}
+.badge-gray{background:#F1EFE8;color:#444441}
+.recommend-box{padding:13px 15px;border-radius:8px;margin-top:12px;font-size:13px;line-height:1.5}
+.recommend-box.green{background:#E1F5EE;color:#085041;border:1px solid #9FE1CB}
+.recommend-box.amber{background:#FAEEDA;color:#633806;border:1px solid #FAC775}
+.recommend-box.blue{background:#E6F1FB;color:#0C447C;border:1px solid #B5D4F4}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11px;font-weight:600;color:#888880;padding:7px 10px;border-bottom:1px solid #E5E5E3;text-transform:uppercase;letter-spacing:.4px}
+td{padding:10px 10px;border-bottom:1px solid #F1EFE8;color:#1C1C1A}
+tr:last-child td{border:none}
+tr:hover td{background:#FAFAF9}
+.btn{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid #D3D1C7;background:#fff;color:#1C1C1A;cursor:pointer;font-family:inherit;font-weight:500}
+.btn:hover{background:#F5F5F4}
+.btn.active{background:#EEF4FC;color:#185FA5;border-color:#B5D4F4}
+.btn-primary{background:#185FA5;color:#fff;border-color:#185FA5}
+.btn-primary:hover{background:#0C447C}
+.prog-bar{height:6px;background:#E5E5E3;border-radius:3px;overflow:hidden;margin-top:5px}
+.prog-fill{height:100%;border-radius:3px;transition:width 0.4s}
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+.dot-green{background:#1D9E75}
+.dot-amber{background:#EF9F27}
+.dot-red{background:#E24B4A}
+select,input[type=number]{font-size:13px;padding:8px 10px;border-radius:8px;border:1px solid #D3D1C7;background:#fff;color:#1C1C1A;font-family:inherit;width:100%}
+select:focus,input:focus{outline:none;border-color:#185FA5}
+.dispute-card{border:1px solid #E5E5E3;border-radius:10px;padding:14px}
+.tag-row{display:flex;gap:6px;flex-wrap:wrap}
+.action-item{display:flex;align-items:center;gap:8px;font-size:13px;padding:7px 0;border-bottom:1px solid #F1EFE8}
+.action-item:last-child{border:none}
+.user-pill{padding:16px;border-top:1px solid #E5E5E3}
+.user-row{display:flex;align-items:center;gap:10px}
+.avatar{width:32px;height:32px;border-radius:50%;background:#EEF4FC;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#185FA5;flex-shrink:0}
+@media(max-width:768px){.sidebar{width:60px;min-width:60px}.nav-item span,.logo-name,.logo-tag,.user-name,.user-sub{display:none}.nav-section{display:none}.main{margin-left:60px;max-width:calc(100vw - 60px)}.two-col{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="app">
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-row">
+      <div class="logo-icon"><i class="ti ti-report-money"></i></div>
+      <div><div class="logo-name">TaxSaathi</div><div class="logo-tag">India Tax Platform</div></div>
+    </div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Overview</div>
+    <button class="nav-item active" onclick="switchPage('dashboard',this)"><i class="ti ti-layout-dashboard"></i><span>Dashboard</span></button>
+    <div class="nav-section">Tax Tools</div>
+    <button class="nav-item" onclick="switchPage('regime',this)"><i class="ti ti-scale"></i><span>Regime Optimizer</span></button>
+    <button class="nav-item" onclick="switchPage('salary',this)"><i class="ti ti-briefcase"></i><span>Salary Optimizer</span></button>
+    <button class="nav-item" onclick="switchPage('invest',this)"><i class="ti ti-trending-up"></i><span>Investment & Tax</span></button>
+    <div class="nav-section">Business</div>
+    <button class="nav-item" onclick="switchPage('gst',this)"><i class="ti ti-receipt"></i><span>GST & ITC</span></button>
+    <button class="nav-item" onclick="switchPage('dispute',this)"><i class="ti ti-gavel"></i><span>Dispute Tracker</span></button>
+    <button class="nav-item" onclick="switchPage('sme',this)"><i class="ti ti-building-store"></i><span>SME Compliance</span></button>
+  </nav>
+  <div class="user-pill">
+    <div class="user-row">
+      <div class="avatar">RS</div>
+      <div><div class="user-name" style="font-size:13px;font-weight:500">Rahul Shah</div><div class="user-sub" style="font-size:11px;color:#888880">FY 2025-26</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="page-header">
+    <div class="page-title">Good morning, Rahul 👋</div>
+    <div class="page-sub">Your tax health snapshot — FY 2025-26</div>
+  </div>
+  <div class="metric-grid">
+    <div class="metric"><div class="metric-label">Total income</div><div class="metric-val">₹18.4L</div></div>
+    <div class="metric"><div class="metric-label">Tax saved (YTD)</div><div class="metric-val green">₹1.82L</div></div>
+    <div class="metric"><div class="metric-label">ITC pending recovery</div><div class="metric-val amber">₹43,200</div></div>
+    <div class="metric"><div class="metric-label">Open disputes</div><div class="metric-val red">2</div></div>
+    <div class="metric"><div class="metric-label">Compliance score</div><div class="metric-val blue">86/100</div></div>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Action items</div>
+      <div class="action-item"><span class="status-dot dot-red"></span><span>GSTR-3B due in <strong>3 days</strong></span></div>
+      <div class="action-item"><span class="status-dot dot-amber"></span><span>2 vendor ITC mismatches need follow-up</span></div>
+      <div class="action-item"><span class="status-dot dot-amber"></span><span>Salary restructure can save ₹28K more</span></div>
+      <div class="action-item"><span class="status-dot dot-green"></span><span>New regime is optimal for your income</span></div>
+      <div class="action-item"><span class="status-dot dot-green"></span><span>Section 80C limit fully utilized</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Tax savings by module</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span style="color:#888880">Regime optimization</span><span style="font-weight:500">₹84,000</span></div><div class="prog-bar"><div class="prog-fill" style="width:70%;background:#185FA5"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span style="color:#888880">Salary restructuring</span><span style="font-weight:500">₹56,000</span></div><div class="prog-bar"><div class="prog-fill" style="width:47%;background:#1D9E75"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span style="color:#888880">ITC recovery</span><span style="font-weight:500">₹43,200</span></div><div class="prog-bar"><div class="prog-fill" style="width:36%;background:#EF9F27"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span style="color:#888880">Tax-saving investments</span><span style="font-weight:500">₹38,800</span></div><div class="prog-bar"><div class="prog-fill" style="width:32%;background:#7F77DD"></div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Compliance calendar</div>
+    <table>
+      <thead><tr><th>Due date</th><th>Filing</th><th>Entity</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>20 Jun 2026</td><td>GSTR-3B (May)</td><td>Shah Enterprises</td><td><span class="badge badge-red">Due soon</span></td></tr>
+        <tr><td>11 Jul 2026</td><td>GSTR-1 (Jun)</td><td>Shah Enterprises</td><td><span class="badge badge-amber">Upcoming</span></td></tr>
+        <tr><td>31 Jul 2026</td><td>ITR Filing</td><td>Rahul Shah</td><td><span class="badge badge-amber">Upcoming</span></td></tr>
+        <tr><td>15 Sep 2026</td><td>Advance Tax Q2</td><td>Rahul Shah</td><td><span class="badge badge-blue">Scheduled</span></td></tr>
+        <tr><td>31 Oct 2026</td><td>Tax audit (if applicable)</td><td>Shah Enterprises</td><td><span class="badge badge-gray">Not due</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- REGIME OPTIMIZER -->
+<div class="page" id="page-regime">
+  <div class="page-header">
+    <div class="page-title">Tax Regime Optimizer</div>
+    <div class="page-sub">Compare old vs new regime based on your actual income and deductions</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Your income & deductions</div>
+    <div class="two-col">
+      <div>
+        <label>Annual gross salary</label>
+        <input type="range" min="500000" max="5000000" step="50000" value="1800000" id="r-salary" oninput="calcRegime()">
+        <div class="slider-row"><span>₹5L</span><span id="r-salary-out" style="font-weight:600;color:#1C1C1A">₹18,00,000</span><span>₹50L</span></div>
+      </div>
+      <div>
+        <label>HRA received</label>
+        <input type="range" min="0" max="600000" step="10000" value="240000" id="r-hra" oninput="calcRegime()">
+        <div class="slider-row"><span>₹0</span><span id="r-hra-out" style="font-weight:600;color:#1C1C1A">₹2,40,000</span><span>₹6L</span></div>
+      </div>
+      <div>
+        <label>Section 80C investments</label>
+        <input type="range" min="0" max="150000" step="5000" value="150000" id="r-80c" oninput="calcRegime()">
+        <div class="slider-row"><span>₹0</span><span id="r-80c-out" style="font-weight:600;color:#1C1C1A">₹1,50,000</span><span>₹1.5L</span></div>
+      </div>
+      <div>
+        <label>80D health insurance premium</label>
+        <input type="range" min="0" max="75000" step="5000" value="25000" id="r-80d" oninput="calcRegime()">
+        <div class="slider-row"><span>₹0</span><span id="r-80d-out" style="font-weight:600;color:#1C1C1A">₹25,000</span><span>₹75K</span></div>
+      </div>
+    </div>
+    <label>Home loan interest (Section 24b)</label>
+    <input type="range" min="0" max="200000" step="10000" value="0" id="r-homeloan" oninput="calcRegime()">
+    <div class="slider-row"><span>₹0</span><span id="r-homeloan-out" style="font-weight:600;color:#1C1C1A">₹0</span><span>₹2L</span></div>
+  </div>
+  <div class="two-col">
+    <div class="card"><div class="card-title">Old regime</div><div class="result-box" id="old-regime-box"></div></div>
+    <div class="card"><div class="card-title">New regime</div><div class="result-box" id="new-regime-box"></div></div>
+  </div>
+  <div class="card" id="regime-recommend"></div>
+</div>
+
+<!-- SALARY OPTIMIZER -->
+<div class="page" id="page-salary">
+  <div class="page-header">
+    <div class="page-title">Salary Structure Optimizer</div>
+    <div class="page-sub">Restructure your CTC to legally maximize in-hand pay without changing your total cost to company</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Your CTC</div>
+    <div style="display:flex;align-items:center;gap:14px">
+      <input type="range" min="600000" max="5000000" step="50000" value="1800000" id="s-ctc" oninput="calcSalary()" style="flex:1">
+      <span style="font-size:18px;font-weight:600;min-width:110px;text-align:right" id="s-ctc-out">₹18,00,000</span>
+    </div>
+  </div>
+  <div class="two-col">
+    <div class="card"><div class="card-title">Current structure (basic + HRA only)</div><div id="sal-current"></div></div>
+    <div class="card"><div class="card-title">Optimized structure</div><div id="sal-optimized"></div></div>
+  </div>
+  <div class="card" id="sal-saving-box"></div>
+  <div class="card">
+    <div class="card-title">How these components help</div>
+    <table>
+      <thead><tr><th>Component</th><th>Tax benefit</th><th>Limit</th></tr></thead>
+      <tbody>
+        <tr><td>NPS (employer, 80CCD2)</td><td>Deductible even in new regime</td><td>10% of basic salary</td></tr>
+        <tr><td>Meal vouchers</td><td>Exempt from tax</td><td>₹2,200/month</td></tr>
+        <tr><td>Leave Travel Allowance</td><td>Exempt twice in 4-year block</td><td>Actual travel cost</td></tr>
+        <tr><td>HRA</td><td>Partly exempt (old regime)</td><td>Least of 3 conditions</td></tr>
+        <tr><td>Phone/internet reimbursement</td><td>Exempt against bills</td><td>Actual expenses</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- GST & ITC -->
+<div class="page" id="page-gst">
+  <div class="page-header">
+    <div class="page-title">GST & ITC Reconciliation</div>
+    <div class="page-sub">Identify mismatches between GSTR-2B and your purchase ledger — recover every rupee of ITC</div>
+  </div>
+  <div class="metric-grid">
+    <div class="metric"><div class="metric-label">ITC claimed</div><div class="metric-val blue">₹3,84,200</div></div>
+    <div class="metric"><div class="metric-label">ITC in GSTR-2B</div><div class="metric-val green">₹3,41,000</div></div>
+    <div class="metric"><div class="metric-label">Mismatch gap</div><div class="metric-val red">₹43,200</div></div>
+    <div class="metric"><div class="metric-label">Vendors to chase</div><div class="metric-val amber">4</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Vendor-level mismatch report</div>
+    <table>
+      <thead><tr><th>Vendor</th><th>GSTIN</th><th>Your ledger</th><th>GSTR-2B</th><th>Gap</th><th>Reason</th></tr></thead>
+      <tbody>
+        <tr><td>Sharma Traders</td><td style="font-size:11px;color:#888880">27AABCS1234N1Z5</td><td>₹18,400</td><td>₹12,000</td><td style="color:#A32D2D;font-weight:600">₹6,400</td><td><span class="badge badge-red">Filing error</span></td></tr>
+        <tr><td>Mehta Supplies</td><td style="font-size:11px;color:#888880">29AADCM5678P1ZK</td><td>₹24,600</td><td>₹11,800</td><td style="color:#A32D2D;font-weight:600">₹12,800</td><td><span class="badge badge-red">Not filed</span></td></tr>
+        <tr><td>Raj Electronics</td><td style="font-size:11px;color:#888880">07AABCR9012Q1Z3</td><td>₹15,200</td><td>₹11,200</td><td style="color:#A32D2D;font-weight:600">₹4,000</td><td><span class="badge badge-amber">Partial</span></td></tr>
+        <tr><td>GreenPack Pvt Ltd</td><td style="font-size:11px;color:#888880">33AABCG3456R1ZM</td><td>₹20,000</td><td>₹0</td><td style="color:#A32D2D;font-weight:600">₹20,000</td><td><span class="badge badge-red">Missing</span></td></tr>
+        <tr><td>Kapoor Logistics</td><td style="font-size:11px;color:#888880">06AABCK7890S1Z1</td><td>₹9,800</td><td>₹9,800</td><td style="color:#0F6E56;font-weight:600">₹0</td><td><span class="badge badge-green">Matched</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">GSTR filing status — May 2026</div>
+      <div style="display:flex;flex-direction:column;gap:8px;padding-top:4px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px">GSTR-1</span><span class="badge badge-green">✓ Filed</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px">GSTR-3B</span><span class="badge badge-red">Pending</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px">GSTR-9 (Annual)</span><span class="badge badge-gray">Not due</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px">E-invoicing</span><span class="badge badge-green">✓ Active</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px">E-way bill compliance</span><span class="badge badge-green">✓ Active</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">ITC utilization breakdown</div>
+      <div style="display:flex;flex-direction:column;gap:10px;padding-top:4px">
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span style="color:#888880">IGST credit used</span><span>₹2,10,000</span></div><div class="prog-bar"><div class="prog-fill" style="width:88%;background:#185FA5"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span style="color:#888880">CGST credit used</span><span>₹84,600</span></div><div class="prog-bar"><div class="prog-fill" style="width:72%;background:#1D9E75"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span style="color:#888880">SGST credit used</span><span>₹46,400</span></div><div class="prog-bar"><div class="prog-fill" style="width:55%;background:#7F77DD"></div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DISPUTE TRACKER -->
+<div class="page" id="page-dispute">
+  <div class="page-header">
+    <div class="page-title">Tax Dispute Tracker</div>
+    <div class="page-sub">Monitor open disputes, hearing dates, and settlement opportunities</div>
+  </div>
+  <div class="metric-grid">
+    <div class="metric"><div class="metric-label">Total amount disputed</div><div class="metric-val red">₹14.2L</div></div>
+    <div class="metric"><div class="metric-label">Stage: CIT(A)</div><div class="metric-val amber">1 case</div></div>
+    <div class="metric"><div class="metric-label">Stage: ITAT</div><div class="metric-val amber">1 case</div></div>
+    <div class="metric"><div class="metric-label">Likely recoverable</div><div class="metric-val green">₹9.8L</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Active disputes</div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="dispute-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+          <div><div style="font-size:14px;font-weight:600">AY 2022-23 — Section 68 Addition</div><div style="font-size:12px;color:#888880;margin-top:2px">Unexplained cash credit allegation — ₹8,40,000</div></div>
+          <span class="badge badge-amber">CIT(A)</span>
+        </div>
+        <div class="tag-row" style="margin-bottom:10px">
+          <span class="badge badge-gray">Hearing: 12 Jul 2026</span>
+          <span class="badge badge-green">Case strength: Strong</span>
+          <span class="badge badge-blue">Vivad se Vishwas eligible</span>
+        </div>
+        <div class="prog-bar"><div class="prog-fill" style="width:35%;background:#EF9F27"></div></div>
+        <div style="font-size:11px;color:#888880;margin-top:4px">Stage 2 of 6 — Appeal filed, first hearing scheduled</div>
+      </div>
+      <div class="dispute-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+          <div><div style="font-size:14px;font-weight:600">AY 2021-22 — Transfer Pricing Adjustment</div><div style="font-size:12px;color:#888880;margin-top:2px">Arm's length price dispute — ₹5,80,000</div></div>
+          <span class="badge badge-red">ITAT</span>
+        </div>
+        <div class="tag-row" style="margin-bottom:10px">
+          <span class="badge badge-gray">Next date: 28 Aug 2026</span>
+          <span class="badge badge-amber">Case strength: Moderate</span>
+        </div>
+        <div class="prog-bar"><div class="prog-fill" style="width:65%;background:#E24B4A"></div></div>
+        <div style="font-size:11px;color:#888880;margin-top:4px">Stage 4 of 6 — Arguments heard, order awaited</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Vivad se Vishwas 2.0 — settlement opportunity</div>
+    <div class="recommend-box blue">
+      <strong>AY 2022-23 case may qualify for settlement.</strong> Estimated settlement under Vivad se Vishwas 2.0: ₹2,94,000 vs ₹8,40,000 disputed — a saving of ₹5,46,000. The scheme provides immunity from penalty and prosecution on full payment of the settled amount.
+    </div>
+    <div style="margin-top:12px">
+      <table>
+        <thead><tr><th>Scenario</th><th>Amount payable</th><th>Penalty waived</th><th>Interest waived</th></tr></thead>
+        <tbody>
+          <tr><td>Pay before deadline (disputed tax)</td><td style="font-weight:600;color:#0F6E56">₹2,94,000</td><td><span class="badge badge-green">Yes</span></td><td><span class="badge badge-green">Yes</span></td></tr>
+          <tr><td>Pay after deadline</td><td>₹3,57,000</td><td><span class="badge badge-green">Yes</span></td><td><span class="badge badge-amber">Partial</span></td></tr>
+          <tr><td>Contest and lose at ITAT</td><td style="color:#A32D2D">₹8,40,000+</td><td><span class="badge badge-red">No</span></td><td><span class="badge badge-red">No</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- INVESTMENT & TAX -->
+<div class="page" id="page-invest">
+  <div class="page-header">
+    <div class="page-title">Investment & Tax Advisory</div>
+    <div class="page-sub">Post-tax return calculator and personalized tax-saving instrument recommendations</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Post-tax return comparison</div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+      <div style="flex:1;min-width:140px"><label>Your income tax slab</label><select id="inv-slab" onchange="calcInvest()"><option value="0.05">5%</option><option value="0.10">10%</option><option value="0.15">15%</option><option value="0.20" selected>20%</option><option value="0.25">25%</option><option value="0.30">30%</option></select></div>
+      <div style="flex:1;min-width:140px"><label>Investment amount (₹)</label><input type="number" id="inv-amount" value="100000" oninput="calcInvest()"></div>
+    </div>
+    <table id="inv-table"></table>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Top recommendations for you</div>
+      <div style="display:flex;flex-direction:column;gap:2px">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #F1EFE8"><span style="font-size:13px"><i class="ti ti-building-bank" style="color:#185FA5;margin-right:6px;font-size:14px"></i>NPS employer (80CCD2)</span><span class="badge badge-green">New regime OK</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #F1EFE8"><span style="font-size:13px"><i class="ti ti-chart-line" style="color:#1D9E75;margin-right:6px;font-size:14px"></i>ELSS mutual funds</span><span class="badge badge-blue">3yr lock, tax-free gains</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #F1EFE8"><span style="font-size:13px"><i class="ti ti-coins" style="color:#EF9F27;margin-right:6px;font-size:14px"></i>Sovereign Gold Bonds</span><span class="badge badge-green">CGT exempt on maturity</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0"><span style="font-size:13px"><i class="ti ti-home" style="color:#7F77DD;margin-right:6px;font-size:14px"></i>54EC bonds (LTCG save)</span><span class="badge badge-purple">Post property sale</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Capital gains quick reference</div>
+      <table>
+        <thead><tr><th>Asset type</th><th>Rate</th></tr></thead>
+        <tbody>
+          <tr><td>Equity LTCG (held &gt;1yr)</td><td><strong>12.5%</strong> above ₹1.25L</td></tr>
+          <tr><td>Equity STCG</td><td><strong>20%</strong></td></tr>
+          <tr><td>Debt / Gold MF</td><td><strong>As per slab</strong></td></tr>
+          <tr><td>Crypto / VDA</td><td><strong>30%</strong> flat + 1% TDS</td></tr>
+          <tr><td>Property LTCG</td><td><strong>12.5%</strong> (no indexation)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- SME COMPLIANCE -->
+<div class="page" id="page-sme">
+  <div class="page-header">
+    <div class="page-title">SME & Informal Sector Compliance</div>
+    <div class="page-sub">Simplified compliance roadmap for freelancers, small businesses, and informal traders</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Select your business type</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn active sme-btn" onclick="setSME('freelancer',this)">Freelancer / Consultant</button>
+      <button class="btn sme-btn" onclick="setSME('proprietor',this)">Sole Proprietor</button>
+      <button class="btn sme-btn" onclick="setSME('llp',this)">LLP / Pvt Ltd</button>
+      <button class="btn sme-btn" onclick="setSME('kirana',this)">Kirana / Retail</button>
+    </div>
+  </div>
+  <div class="card" id="sme-content"></div>
+  <div class="card">
+    <div class="card-title">Presumptive taxation calculator</div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+      <div style="flex:1;min-width:160px"><label>Annual turnover / receipts (₹)</label><input type="number" id="sme-turnover" value="2500000" oninput="calcPresumptive()"></div>
+      <div style="flex:1;min-width:200px"><label>Applicable section</label><select id="sme-btype" onchange="calcPresumptive()"><option value="44ad">Section 44AD — Business / Trading</option><option value="44ada">Section 44ADA — Professionals</option><option value="44ae">Section 44AE — Goods transport</option></select></div>
+    </div>
+    <div class="result-box" id="sme-presumptive-result"></div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<script>
+function switchPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  el.classList.add('active');
+}
+
+function fmt(n){return '₹'+Math.round(n).toLocaleString('en-IN')}
+
+function calcRegime(){
+  const sal=+document.getElementById('r-salary').value;
+  const hra=+document.getElementById('r-hra').value;
+  const c80=+document.getElementById('r-80c').value;
+  const d80=+document.getElementById('r-80d').value;
+  const hl=+document.getElementById('r-homeloan').value;
+  document.getElementById('r-salary-out').textContent=fmt(sal);
+  document.getElementById('r-hra-out').textContent=fmt(hra);
+  document.getElementById('r-80c-out').textContent=fmt(c80);
+  document.getElementById('r-80d-out').textContent=fmt(d80);
+  document.getElementById('r-homeloan-out').textContent=fmt(hl);
+
+  function taxNew(inc){
+    if(inc<=400000)return 0;
+    let t=0;
+    const slabs=[[400000,800000,.05],[800000,1200000,.10],[1200000,1600000,.15],[1600000,2000000,.20],[2000000,2400000,.25],[2400000,Infinity,.30]];
+    for(const[lo,hi,rate]of slabs){if(inc>lo)t+=(Math.min(inc,hi)-lo)*rate;}
+    if(inc<=1200000)t=0;
+    return t*1.04;
+  }
+  function taxOld(inc){
+    if(inc<=250000)return 0;
+    let t=0;
+    if(inc>250000)t+=(Math.min(inc,500000)-250000)*.05;
+    if(inc>500000)t+=(Math.min(inc,1000000)-500000)*.20;
+    if(inc>1000000)t+=(inc-1000000)*.30;
+    return t*1.04;
+  }
+
+  const stdNew=75000,stdOld=50000;
+  const newInc=Math.max(0,sal-stdNew);
+  const hraExempt=Math.min(hra,sal*0.4);
+  const oldInc=Math.max(0,sal-stdOld-hraExempt-c80-d80-Math.min(hl,200000));
+  const tNew=taxNew(newInc);
+  const tOld=taxOld(oldInc);
+
+  const rows=(sal,tax,inc,std,ded)=>`
+    <div class="result-row"><span class="key">Gross salary</span><span class="val">${fmt(sal)}</span></div>
+    <div class="result-row"><span class="key">Standard deduction</span><span class="val">− ${fmt(std)}</span></div>
+    <div class="result-row"><span class="key">Other deductions</span><span class="val">− ${fmt(ded)}</span></div>
+    <div class="result-row"><span class="key">Taxable income</span><span class="val">${fmt(inc)}</span></div>
+    <div class="result-row"><span class="key">Tax + 4% cess</span><span class="val" style="color:#A32D2D;font-size:15px">${fmt(tax)}</span></div>`;
+  document.getElementById('old-regime-box').innerHTML=rows(sal,tOld,oldInc,stdOld,hraExempt+c80+d80+Math.min(hl,200000));
+  document.getElementById('new-regime-box').innerHTML=rows(sal,tNew,newInc,stdNew,0);
+
+  const diff=tOld-tNew;
+  const rec=document.getElementById('regime-recommend');
+  rec.innerHTML=diff>0
+    ?`<div class="recommend-box green"><strong>New regime saves you ${fmt(diff)}/year.</strong> Your income level and limited old-regime deductions make the new regime clearly better. Simpler filing, no documentation needed for deductions.</div>`
+    :`<div class="recommend-box amber"><strong>Old regime saves you ${fmt(-diff)}/year.</strong> Your deductions (HRA, 80C, home loan) are large enough to outweigh the new regime's lower slabs. Stick with old regime and claim every deduction.</div>`;
+}
+
+function calcSalary(){
+  const ctc=+document.getElementById('s-ctc').value;
+  document.getElementById('s-ctc-out').textContent=fmt(ctc);
+  const basic=ctc*0.5,hra=ctc*0.2,special=ctc-basic-hra;
+  const taxableOld=(basic+hra+special)*0.5; const tOld=taxableOld*0.20;
+  const optBasic=ctc*0.4,optHRA=ctc*0.16,optNPS=ctc*0.10;
+  const optMeal=26400,optLTA=Math.min(ctc*0.04,100000);
+  const optSpecial=ctc-optBasic-optHRA-optNPS-optMeal-optLTA;
+  const taxableNew=optBasic+optSpecial; const tNew=taxableNew*0.20;
+  const saving=Math.max(0,tOld-tNew);
+  const R=(rows)=>rows.map(([k,v])=>`<div class="result-row"><span class="key">${k}</span><span class="val">${fmt(v)}</span></div>`).join('');
+  document.getElementById('sal-current').innerHTML=`<div class="result-box">${R([['Basic salary',basic],['HRA',hra],['Special allowance',special],['NPS (employer)',0],['Meal / LTA',0],['Total CTC',ctc],['Estimated annual tax',tOld]])}</div>`;
+  document.getElementById('sal-optimized').innerHTML=`<div class="result-box">${R([['Basic salary',optBasic],['HRA',optHRA],['Special allowance',optSpecial],['NPS 80CCD(2)',optNPS],['Meal vouchers',optMeal],['LTA',optLTA],['Total CTC',ctc],['Estimated annual tax',tNew]])}</div>`;
+  document.getElementById('sal-saving-box').innerHTML=`<div class="recommend-box green"><strong>Restructuring saves you approximately ${fmt(saving)}/year</strong> — without changing your total CTC. The key levers are reducing basic salary, adding NPS employer contribution, and adding exempt allowances.</div>`;
+}
+
+function calcInvest(){
+  const slab=+document.getElementById('inv-slab').value;
+  const amt=+document.getElementById('inv-amount').value||100000;
+  const instruments=[
+    {name:'ELSS (3yr lock-in)',pre:12,taxRate:0.125,ltcg:true,ex:125000},
+    {name:'PPF (15yr)',pre:7.1,taxRate:0,ltcg:false,ex:0},
+    {name:'NPS Tier I',pre:9,taxRate:0.6,ltcg:false,ex:0},
+    {name:'5-yr tax saver FD',pre:7,taxRate:slab,ltcg:false,ex:0},
+    {name:'Sovereign Gold Bond',pre:8,taxRate:0,ltcg:false,ex:0},
+    {name:'Equity MF (LTCG)',pre:13,taxRate:0.125,ltcg:true,ex:125000},
+    {name:'Debt MF',pre:7.5,taxRate:slab,ltcg:false,ex:0},
+  ];
+  let html=`<thead><tr><th>Instrument</th><th>Pre-tax return</th><th>Effective tax</th><th>Post-tax return</th><th>1-year gain on ${fmt(amt)}</th></tr></thead><tbody>`;
+  instruments.sort((a,b)=>{
+    const ga=amt*(a.pre/100),gb=amt*(b.pre/100);
+    const ta=a.ltcg?Math.max(0,ga-a.ex)*a.taxRate:ga*a.taxRate;
+    const tb=b.ltcg?Math.max(0,gb-b.ex)*b.taxRate:gb*b.taxRate;
+    return (gb-tb)-(ga-ta);
+  }).forEach((i,idx)=>{
+    const gain=amt*(i.pre/100);
+    const taxable=i.ltcg?Math.max(0,gain-i.ex):gain;
+    const tax=taxable*i.taxRate;
+    const postTax=((gain-tax)/amt*100).toFixed(1);
+    const netGain=gain-tax;
+    html+=`<tr${idx===0?' style="background:#F0FAF5"':''}><td>${idx===0?'<strong>':''}${i.name}${idx===0?'</strong>':''}</td><td>${i.pre}%</td><td>${(i.taxRate*100).toFixed(0)}%</td><td style="font-weight:600;color:#0F6E56">${postTax}%</td><td>${fmt(netGain)}</td></tr>`;
+  });
+  html+=`</tbody>`;
+  document.getElementById('inv-table').innerHTML=html;
+}
+
+const smeData={
+  freelancer:{label:'Freelancer / Consultant',regs:['PAN (mandatory)','GST registration if turnover > ₹20L','Professional tax (state-dependent)','Udyam registration for MSME benefits'],filings:['ITR-4 — Presumptive scheme (44ADA)','GSTR-1 & 3B if GST registered','Advance tax if annual liability > ₹10,000'],tip:'Section 44ADA lets professionals declare 50% of gross receipts as profit with zero bookkeeping required — if annual receipts are under ₹75L. Covers doctors, lawyers, architects, consultants, and engineers.'},
+  proprietor:{label:'Sole Proprietor',regs:['PAN','GST (turnover > ₹40L for goods, ₹20L for services)','Udyam MSME registration','Shop & Establishment Act licence','Trade licence from local body'],filings:['ITR-3 or ITR-4 (presumptive under 44AD)','GSTR-1 and 3B monthly or quarterly','TDS returns if you deduct TDS','Advance tax quarterly'],tip:'Udyam registration unlocks priority sector lending, delayed payment protection (MSMED Act), government scheme access, and subsidised interest rates — all free to obtain.'},
+  llp:{label:'LLP / Private Limited',regs:['DPIN for designated partners','LLP Agreement registered with MCA','GST registration','TAN for TDS deduction','MSME/Udyam if eligible'],filings:['MCA Form 8 — Statement of accounts','MCA Form 11 — Annual return','ITR-5 (LLP) or ITR-6 (Pvt Ltd)','GSTR-1, 3B monthly/quarterly','TDS returns quarterly'],tip:'LLP offers pass-through taxation with profits taxed at 30%, but no dividend distribution tax or secondary tax on distributions. Minimum compliance compared to Pvt Ltd.'},
+  kirana:{label:'Kirana / Retail Shop',regs:['GST — composition scheme if turnover < ₹1.5Cr','FSSAI licence (if selling packaged food)','Shop Act licence','Udyam (MSME) registration'],filings:['GSTR-4 (quarterly, composition scheme)','ITR-4 (44AD presumptive — 8% of turnover)','Annual professional tax return'],tip:'Composition scheme: pay only 1% GST on turnover, file just one quarterly return. No ITC available, but compliance is drastically simpler and suited to retail with minimal B2B sales.'}
+};
+function setSME(type,el){
+  document.querySelectorAll('.sme-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  const d=smeData[type];
+  document.getElementById('sme-content').innerHTML=`
+    <div class="card-title">Compliance checklist — ${d.label}</div>
+    <div class="two-col">
+      <div>
+        <div style="font-size:11px;font-weight:600;color:#888880;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Registrations needed</div>
+        ${d.regs.map(r=>`<div style="display:flex;align-items:flex-start;gap:8px;font-size:13px;padding:5px 0;border-bottom:1px solid #F1EFE8"><i class="ti ti-circle-check" style="color:#1D9E75;font-size:15px;flex-shrink:0;margin-top:1px"></i>${r}</div>`).join('')}
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:600;color:#888880;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Periodic filings</div>
+        ${d.filings.map(f=>`<div style="display:flex;align-items:flex-start;gap:8px;font-size:13px;padding:5px 0;border-bottom:1px solid #F1EFE8"><i class="ti ti-file-text" style="color:#185FA5;font-size:15px;flex-shrink:0;margin-top:1px"></i>${f}</div>`).join('')}
+      </div>
+    </div>
+    <div class="recommend-box blue" style="margin-top:14px"><i class="ti ti-bulb" style="font-size:15px;vertical-align:-2px;margin-right:6px"></i>${d.tip}</div>`;
+  calcPresumptive();
+}
+function calcPresumptive(){
+  const t=+document.getElementById('sme-turnover').value||2500000;
+  const bt=document.getElementById('sme-btype').value;
+  let rate=0.08,limit=10000000,sec='44AD',rateLabel='8%';
+  if(bt==='44ada'){rate=0.50;limit=7500000;sec='44ADA';rateLabel='50%';}
+  if(bt==='44ae'){rate=0;limit=Infinity;sec='44AE';rateLabel='Fixed per vehicle';}
+  const eligible=t<=limit;
+  const presumptiveProfit=bt==='44ae'?'₹1,00,000 per vehicle/month':fmt(t*rate);
+  const tax=Math.round((t*rate)*0.20);
+  document.getElementById('sme-presumptive-result').innerHTML=eligible?`
+    <div class="result-row"><span class="key">Annual turnover / receipts</span><span class="val">${fmt(t)}</span></div>
+    <div class="result-row"><span class="key">Section applied</span><span class="val">${sec} (${rateLabel} deemed profit)</span></div>
+    <div class="result-row"><span class="key">Presumptive profit</span><span class="val">${presumptiveProfit}</span></div>
+    <div class="result-row"><span class="key">Estimated tax (20% slab)</span><span class="val">${bt==='44ae'?'Depends on vehicles':fmt(tax)}</span></div>
+    <div class="recommend-box green" style="margin-top:10px"><i class="ti ti-circle-check" style="font-size:15px;vertical-align:-2px;margin-right:6px"></i><strong>Eligible for presumptive taxation.</strong> No statutory audit required. No books of accounts required to be maintained.</div>`:
+    `<div class="recommend-box" style="background:#FCEBEB;color:#791F1F;border-color:#F7C1C1;margin-top:0"><i class="ti ti-alert-circle" style="font-size:15px;vertical-align:-2px;margin-right:6px"></i><strong>Turnover exceeds the ${sec} limit.</strong> Tax audit under Section 44AB is mandatory. Books of accounts must be maintained and audited by a CA.</div>`;
+}
+
+calcRegime();
+calcSalary();
+calcInvest();
+setSME('freelancer',document.querySelector('.sme-btn'));
+</script>
+</body>
+</html>
